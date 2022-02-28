@@ -30,7 +30,8 @@ At first glance, this starting scenario seems to be optimal as all consumers wil
 
 Let's assume that partitions 1 and 2 might just contain compression jobs for very small files (e.g. 15 MB) and thus can be compressed in a very fast manner. Consumer 3 however contains very huge files (e.g. 2 GB) that will take way longer to be completed. So after a few minutes, we are having the following situation within the system.
 
-![69c992b49b704d1ba26eff75fe647d59](https://user-images.githubusercontent.com/88133065/155998888-72c1955f-0aee-46c5-8539-9b7b817d26c6.png)
+![667cc0ac5a7d460e930beb6726631b1b](https://user-images.githubusercontent.com/88133065/156011971-40f803b7-796e-42bd-97c8-944b5002cfc3.png)
+
 
 Consumer 1 and Consumer 2 already finished their activities and processed all the messages that had been assigned to them. Thus they are having at the moment no work to do anymore because if they are requesting the broker for a new message, they will not receive any new work.
 
@@ -60,6 +61,7 @@ The default partitioner is the old default Partitioner of Kafka and following th
 
 Pro:
 - Simple approach
+
 Con:
 - Default Partition is known to have especially for fast running messages a high latency and thus KIP-480 was raised already
 
@@ -70,6 +72,7 @@ There had been already some drawbacks of the Default Partition identified and th
 
 Pro:
 - Working better than the Default Partitioner
+
 Con:
 - Not giving any special gains with tasks having a different running time
 
@@ -80,6 +83,7 @@ One of the default behaviours of Kafka is the round round approach that will sim
 
 Pro:
 - Very simple and easy to understand approach
+
 Con:
 - Just working fine with messages having similiar running times.
 
@@ -104,7 +108,7 @@ With a generic approach, it is not possible to estimate the duration that is lef
 In the S1PRO software a lag based partitioner was implemented, that determines the lag for each consumer and partition and then sends the message to a partition of the consumer with the lowest lag. This approach aims to evenly spread the load on all consumers listening on a given topic. 
 
 Pro:
- - This strategy had been used in S1PRO software already and no know drawbacks are known
+- This strategy had been used in S1PRO software already and no know drawbacks are known
 - If this strategy cannot be applied it will be automatically fallback to the DefaultPartitioner
 
 Con:
@@ -131,6 +135,7 @@ As shown in the diagram this will cause that the Consumer 2 will have th same pa
 
 Pro:
 - it is the default strategy
+
 Con:
 - documentation is clearly saying that if colocalization of partition is not needed, the default strategy shall not be used
 - Our system rarely having multiple consumers reading on multiple topics. Especially when priority is realized via timeliness.
@@ -147,6 +152,7 @@ Pro:
 - Decreasing the latency of the operation
 - Minimize effort to reshuffel the system
 - Shall be effective when system is scaled often
+
 Con:
 - Not issues the problem of different processing time
 
