@@ -57,3 +57,7 @@ For the timeout problem I see two different solutions:
 I think it is important to think carefully about the two important requirements we have regarding these solutions: First, we want to prohibit, that our system will duplicate any messages. I think both solutions work fine in this regard, as we make sure, that the consumer is not thrown out of the group, and the message is not distributed to another consumer. One scenario to keep in mind with the first solution is, that we can still run into the initial problem with the timeout when we have a longer running processing than expected and configured.
 
 Secondly, we don't want to lose any messages. Again I think both solutions fit this requirement, however, it might be necessary to have a timeout logic for the IPF inside the Execution Worker (which is afaik already implemented) for the second solution, so the processor is not running indefinitely.
+
+***
+
+In the presentation on 10.03.22 of the Trade-Offs between Airbus, CS and Werum it was proposed to use a combination of max.poll.timeout.ms and a similar timeout in a liveliness probe for Kubernetes to timely get rid of any "Zombie"-Consumers in the system.
