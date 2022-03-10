@@ -43,3 +43,17 @@ The current observations would mean two different things:
  1. However rebalancing is blocked even when new consumers are entering the system. For long-running tasks, this states a problem, as if the first message takes for example 3 hours, only after the processing of this first message all newly created processors would be able to receive a message.
 
 Currently, we are trying to hook up into the BindingsLifecycleController (instantiated as a bean by Spring) in order to modify this behaviour. We will report back with further results as soon as we could achieve our goal of modifying the above behaviour.
+
+***
+
+For the timeout problem I see two different solutions:
+
+  1. Increase the max.poll.timeout.ms
+   As you proposed we could just increase the timeout of the poll. This would have a few drawbacks, as I pointed out earlier, but would work fine for the happy world scenario. The timeout would be to be determined in extensive testing in the integration environment in order to make sure, those are configured for each IPF correctly, as each one will have different processing durations.
+
+  2. RecordInterceptor
+   I was able to (very hacky) circumvent the wrapping layers of Spring and got a direct connection to the KafkaConsumer. I was, therefore, able to test our pause and resume mechanism successfully and can report, that our predictions are correct, that this would indeed keep the consumer inside the consumer group. Sometimes the application will throw some kind of error, that the KafkaConsumer is not save for use in multithread environments, but the application was still executing the business logic fine, at least from what I could see. If we would reduce the amount of access on the PollRunner-Thread to the KafkaConsumer we would keep those error messages to a bare minimum and could use this solution in order to achieve the behaviour we want, without increasing the max.poll.timeout.ms parameter.
+
+I think it is important to think carefully about the two important requirements we have regarding these solutions: First, we want to prohibit, that our system will duplicate any messages. I think both solutions work fine in this regard, as we make sure, that the consumer is not thrown out of the group, and the message is not distributed to another consumer. One scenario to keep in mind with the first solution is, that we can still run into the initial problem with the timeout when we have a longer running processing than expected and configured.
+
+Secondly, we don't want to lose any messages. Again I think both solutions fit this requirement, however, it might be necessary to have a timeout logic for the IPF inside the Execution Worker (which is afaik already implemented) for the second solution, so the processor is not running indefinitely.
